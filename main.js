@@ -34,10 +34,10 @@ const {
     cargarConfiguracion,
     guardarConfiguracion,
     cifrarToken,
-    descifrarToken,
     sanitizarConfigImpresora
 } = require('./src/proceso-principal/configuracion');
 const { createWindow, abrirUrlExternaPermitida } = require('./src/proceso-principal/ventana');
+const { cargarSesionDropboxGuardada } = require('./src/proceso-principal/sesion-dropbox');
 
 let workerRetryTimer = null;
 let workerRetryCount = 0;
@@ -539,33 +539,7 @@ app.whenReady().then(async () => {
     }
 
     // Inicializar Dropbox si está configurado
-    const config = cargarConfiguracion();
-    const credencialesOAuth = leerCredencialesDropboxOAuth(config);
-    if (credencialesOAuth) {
-        if (!safeStorage.isEncryptionAvailable()) {
-            console.error(`Token Dropbox: ${WARNING_TOKEN_NO_CIFRADO}`);
-            registrarDecisionOperativa({
-                code: OP_DECISION_DROPBOX_TOKEN_SIN_CIFRADO,
-                context: 'dropbox:auto_init',
-                note: 'Refresh token de Dropbox cargado en equipo sin cifrado local disponible.'
-            }, config);
-        }
-        estadoApp.dropboxManager = new DropboxManager(credencialesOAuth);
-    } else if (config.dropboxToken) {
-        // Token antiguo (pegado desde la App Console): sigue funcionando hasta que expire.
-        const token = descifrarToken(config.dropboxToken);
-        if (token) {
-            if (!safeStorage.isEncryptionAvailable()) {
-                console.error(`Token Dropbox: ${WARNING_TOKEN_NO_CIFRADO}`);
-                registrarDecisionOperativa({
-                    code: OP_DECISION_DROPBOX_TOKEN_SIN_CIFRADO,
-                    context: 'dropbox:auto_init',
-                    note: 'Token Dropbox cargado en equipo sin cifrado local disponible.'
-                }, config);
-            }
-            estadoApp.dropboxManager = new DropboxManager(token);
-        }
-    }
+    cargarSesionDropboxGuardada();
 
     createWindow();
 
@@ -1180,15 +1154,6 @@ function limpiarBackupsAntiguos() {
 
 const APP_KEY_DROPBOX_REGEX = /^[a-z0-9]{8,32}$/i;
 let autorizacionDropboxPendiente = null;
-
-function leerCredencialesDropboxOAuth(config) {
-    const auth = config && config.dropboxAuth;
-    if (!auth || typeof auth !== 'object') return null;
-    const appKey = typeof auth.appKey === 'string' ? auth.appKey.trim() : '';
-    const refreshToken = descifrarToken(auth.refreshToken);
-    if (!appKey || !refreshToken) return null;
-    return { appKey, refreshToken };
-}
 
 // Paso 1: genera la URL de autorización (PKCE) y la abre en el navegador.
 ipcMain.handle('dropbox:iniciarAutorizacion', async (_event, appKey) => {
