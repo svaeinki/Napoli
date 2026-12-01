@@ -239,23 +239,6 @@ class DropboxManager {
             return { success: false, error: describirErrorDropbox(error) };
         }
     }
-
-    async descargarBackup(rutaDropbox, rutaLocal) {
-        if (!this.configurado) {
-            return { success: false, error: 'Dropbox no configurado' };
-        }
-
-        try {
-            const response = await this.dbx.filesDownload({ path: rutaDropbox });
-            fs.writeFileSync(rutaLocal, response.result.fileBinary, 'binary');
-            
-            console.log(`✅ Backup descargado: ${path.basename(rutaLocal)}`);
-            return { success: true, path: rutaLocal };
-        } catch (error) {
-            console.error('❌ Error al descargar backup:', error);
-            return { success: false, error: describirErrorDropbox(error) };
-        }
-    }
 }
 
 module.exports = DropboxManager;
