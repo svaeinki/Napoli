@@ -7,7 +7,6 @@ const DropboxManager = require('./src/dropbox');
 const { iniciarAutorizacionPKCE, completarAutorizacionPKCE } = DropboxManager;
 const { DiagnosticsLogger } = require('./src/diagnostics');
 const { formatearFechaChileParaExport } = require('./src/chile-date');
-const { esUrlExternaPermitida, esFileUrl } = require('./src/navigation-security');
 const {
     limpiarSidecarsSQLite,
     replaceFileAtomically,
@@ -38,6 +37,7 @@ const {
     descifrarToken,
     sanitizarConfigImpresora
 } = require('./src/proceso-principal/configuracion');
+const { createWindow, abrirUrlExternaPermitida } = require('./src/proceso-principal/ventana');
 
 let workerRetryTimer = null;
 let workerRetryCount = 0;
@@ -443,18 +443,6 @@ function obtenerEstadoBackups() {
     };
 }
 
-function abrirUrlExternaPermitida(url) {
-    if (!esUrlExternaPermitida(url)) {
-        console.error(`Bloqueada navegación externa no permitida: ${url}`);
-        return false;
-    }
-
-    shell.openExternal(url).catch((error) => {
-        console.error(`Error abriendo URL externa permitida (${url}):`, error);
-    });
-    return true;
-}
-
 function esRutaPermitidaParaBackup(rutaArchivo) {
     if (!rutaArchivo || typeof rutaArchivo !== 'string') return false;
     const rutaAbsoluta = path.resolve(rutaArchivo.trim());
@@ -529,44 +517,6 @@ function iniciarReintentoWorkerDb() {
                 logDiag('db:worker_retry', { success: false, error: error.message, intento: workerRetryCount });
             });
     }, DB_WORKER_RETRY_INTERVAL_MS);
-}
-
-function createWindow() {
-    estadoApp.mainWindow = new BrowserWindow({
-        width: 1400,
-        height: 900,
-        icon: path.join(__dirname, 'build/icon.png'),
-        webPreferences: {
-            preload: path.join(__dirname, 'src/preload.js'),
-            contextIsolation: true,
-            nodeIntegration: false,
-            sandbox: true
-        },
-        title: 'Napoli - Reparadora de Calzado'
-    });
-
-    // Para desarrollo: descomentar para ver DevTools
-    // estadoApp.mainWindow.webContents.openDevTools();
-
-    estadoApp.mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-        abrirUrlExternaPermitida(url);
-        return { action: 'deny' };
-    });
-
-    estadoApp.mainWindow.webContents.on('will-navigate', (event, url) => {
-        if (esFileUrl(url)) {
-            return;
-        }
-
-        event.preventDefault();
-        abrirUrlExternaPermitida(url);
-    });
-
-    estadoApp.mainWindow.loadFile('src/index.html');
-
-    estadoApp.mainWindow.on('closed', () => {
-        estadoApp.mainWindow = null;
-    });
 }
 
 app.whenReady().then(async () => {
