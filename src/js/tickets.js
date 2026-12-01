@@ -1,3 +1,7 @@
+// Ticket térmico: arma el HTML del comprobante para 58 mm u 80 mm con los perfiles de letra
+// (compacto, legible, extra_grande) y la calibración guardada. Expone window.Tickets.
+// Lo usan articulos.js (al ingresar e imprimir) y config.js (prueba de impresión). Depende de utils.js y window.electronAPI.
+
 const CONFIG_IMPRESION_DEFAULT = {
     width: '58mm', // '58mm' o '80mm'
     fontProfile58: 'legible', // compacto | legible | extra_grande

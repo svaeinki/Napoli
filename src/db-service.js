@@ -1,3 +1,10 @@
+// Orquestador de la base de datos (DBService): ejecuta las operaciones en un worker thread
+// (src/db-worker.js) y, si el worker no arranca o se cae, pasa a modo legacy usando DatabaseManager
+// directamente en el proceso principal. Serializa los cambios de modo y el cierre/reapertura
+// para restaurar respaldos.
+// Lo crea src/proceso-principal/ciclo-vida.js y lo usan los handlers IPC (vía estadoApp.dbService).
+// Depende de worker_threads, src/db-worker.js y src/database.js.
+
 const path = require('path');
 const { Worker } = require('worker_threads');
 const DatabaseManager = require('./database');

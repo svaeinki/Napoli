@@ -1,3 +1,8 @@
+// Worker thread de la base de datos: crea su propio DatabaseManager y responde por mensajes a las
+// operaciones permitidas (insertar, buscar, registrarAbono, crearBackup, etc.), además de cerrar y
+// reabrir la base para las restauraciones.
+// Lo inicia src/db-service.js. Depende de worker_threads y src/database.js.
+
 const { parentPort, workerData } = require('worker_threads');
 const DatabaseManager = require('./database');
 

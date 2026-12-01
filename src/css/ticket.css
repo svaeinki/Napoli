@@ -1,3 +1,6 @@
+/* Estilos del ticket térmico en pantalla y al imprimir (@media print, 58 mm y 80 mm).
+   Lo carga src/index.html; las clases las genera src/js/tickets.js. */
+
 /* =========================================
    ESTILOS DE TICKETS TÉRMICOS
    ========================================= */

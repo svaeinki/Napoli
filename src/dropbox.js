@@ -1,3 +1,9 @@
+// Cliente de Dropbox (DropboxManager): conexión con refresh token (OAuth 2 con PKCE, sin client
+// secret) o con el token antiguo, verificación de la cuenta, subida de respaldos .db/.json/.xlsx a
+// /NapoliReparadora y listado de respaldos. También genera y canjea la autorización PKCE.
+// Lo usan src/proceso-principal/sesion-dropbox.js y src/proceso-principal/ipc/dropbox.js.
+// Depende de los paquetes dropbox e isomorphic-fetch.
+
 const { Dropbox, DropboxAuth } = require('dropbox');
 const fetch = require('isomorphic-fetch');
 const fs = require('fs');

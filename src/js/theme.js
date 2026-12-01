@@ -1,6 +1,5 @@
-// ============================================
-// SISTEMA DE TEMA OSCURO
-// ============================================
+// Tema claro/oscuro: alterna el tema y lo recuerda en localStorage.
+// Lo usa el botón de tema de src/index.html. No depende de otros scripts.
 
 function toggleTheme() {
     const body = document.body;

@@ -1,3 +1,8 @@
+// Registro de diagnóstico (DiagnosticsLogger): guarda eventos en userData/diagnostics/ y vigila
+// si el proceso principal se congela (monitor del event loop).
+// Lo crea src/proceso-principal/ciclo-vida.js; db-service.js y los handlers IPC registran eventos en él.
+// No depende de otros archivos del proyecto.
+
 const fs = require('fs');
 const path = require('path');
 const { performance } = require('perf_hooks');

@@ -1,3 +1,7 @@
+// Utilidades para restaurar SQLite de forma segura: copia el respaldo a un archivo temporal,
+// reemplaza napoli.db de forma atómica y borra los archivos -wal/-shm sobrantes.
+// Lo usa src/proceso-principal/restauracion.js. No depende de otros archivos del proyecto.
+
 const fs = require('fs');
 const path = require('path');
 

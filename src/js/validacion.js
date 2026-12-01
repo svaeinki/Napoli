@@ -1,6 +1,5 @@
-// ============================================
-// VALIDACIÓN DE RUT CHILENO
-// ============================================
+// Validación y formato del RUT chileno (dígito verificador), también mientras se escribe.
+// Lo usan el formulario de ingreso (tab-ingresar.html) y articulos.js. No depende de otros scripts.
 
 function validarRUT(rut) {
     rut = rut.replace(/\./g, '').replace(/-/g, '');

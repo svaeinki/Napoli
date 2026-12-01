@@ -1,3 +1,8 @@
+// Fechas en hora de Chile (America/Santiago): normaliza fechas de ingreso y entrega a ISO y las
+// formatea para exportar.
+// Lo usan src/database.js (migraciones e insertar) y src/proceso-principal/exportaciones.js (Excel).
+// No depende de otros archivos del proyecto.
+
 const TIMEZONE_CHILE = 'America/Santiago';
 
 const PARTS_FORMATTER = new Intl.DateTimeFormat('en-CA', {

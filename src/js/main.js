@@ -1,6 +1,7 @@
-// ============================================
-// INICIALIZACIÓN PRINCIPAL
-// ============================================
+// Inicio del renderer: espera las plantillas, activa la guardia de foco de los campos, muestra
+// el modo de la base (worker o legacy), carga el inventario y revisa Dropbox.
+// Es el último script de src/index.html. Depende de los demás scripts de src/js/.
+// (No confundir con main.js de la raíz, que es el proceso principal.)
 
 window.onload = async function () {
     try {

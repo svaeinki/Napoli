@@ -1,6 +1,7 @@
-// ============================================
-// GESTIÓN DE ARTÍCULOS
-// ============================================
+// Acciones sobre un artículo: ingresar (formulario con abono inicial), entregar, devolver a
+// bodega, eliminar, ver el ticket y reimprimirlo.
+// Lo usan tab-ingresar.html y los botones de la tabla de inventario/búsqueda. Depende de utils.js,
+// validacion.js, tickets.js, inventario.js y window.electronAPI.
 
 async function imprimirTicketConConfigActual() {
     const config = (window.Tickets && window.Tickets.config) ? window.Tickets.config : {};

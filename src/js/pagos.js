@@ -1,6 +1,6 @@
-// ============================================
-// SISTEMA DE PAGOS Y ABONOS
-// ============================================
+// Modal de pagos: muestra valor total, abonado y saldo de un artículo, registra abonos,
+// actualiza el valor del servicio y lista el historial de abonos.
+// Lo abre el botón "Pagos" del inventario (modal-pagos.html). Depende de utils.js, inventario.js y window.electronAPI.
 
 async function mostrarModalPago(id) {
     try {

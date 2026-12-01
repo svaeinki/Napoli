@@ -1,6 +1,6 @@
-// ============================================
-// BACKUPS Y DROPBOX
-// ============================================
+// Pestaña Backups: respaldo manual, exportar JSON/Excel, abrir la carpeta de respaldos,
+// seleccionar/validar/restaurar un .db, checklist antes de actualizar y conexión con Dropbox.
+// Lo usa tab-backup.html. Depende de utils.js y window.electronAPI.
 
 let backupSeleccionadoPath = '';
 

@@ -1,6 +1,7 @@
-// ============================================
-// GESTIÓN DE INVENTARIO
-// ============================================
+// Pestaña Inventario: carga los artículos, contadores (total, en bodega, entregados), filtro por
+// estado, paginación, tabla con botones de acción y exportación a CSV.
+// Lo usan tab-inventario.html, busqueda.js (para dibujar resultados) y articulos.js/pagos.js (para
+// refrescar). Depende de utils.js y window.electronAPI.
 
 let articulosFiltrados = [];
 let inventarioCache = [];

@@ -1,6 +1,8 @@
-// ============================================
-// UTILIDADES GENERALES
-// ============================================
+// Utilidades del renderer: notificaciones, formato de moneda y fechas de Chile, modal de
+// confirmación (confirmarAccionAsync), cambio de pestaña (showTab), escaparHtml contra XSS, ayudas
+// para leer respuestas IPC y el aviso de modo legacy de la base.
+// Lo usan todos los demás scripts de src/js/. Depende de window.electronAPI (src/preload.js) y,
+// en showTab, de _busquedaDebounceTimer (busqueda.js).
 
 let _notificacionTimerId = null;
 

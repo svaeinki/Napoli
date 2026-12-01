@@ -1,6 +1,7 @@
-// ============================================
-// CARGADOR DE TEMPLATES HTML
-// ============================================
+// Cargador de plantillas: al abrir la app trae las pestañas y modales de src/html/ y los inserta
+// en src/index.html. Deja window.templatesListos, una promesa que los demás scripts esperan antes
+// de usar el DOM.
+// Es el primer script de src/index.html. No depende de otros scripts.
 
 async function cargarTemplate(ruta, contenedorId) {
     const response = await fetch(ruta);

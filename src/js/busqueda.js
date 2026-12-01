@@ -1,6 +1,6 @@
-// ============================================
-// BÚSQUEDA DE ARTÍCULOS
-// ============================================
+// Pestaña Buscar: busca por RUT, nombre, ubicación, tipo o descripción mientras se escribe
+// (con espera breve) y muestra los resultados.
+// Lo usa tab-buscar.html. Depende de utils.js, inventario.js y window.electronAPI.
 
 let _busquedaDebounceTimer = null;
 

@@ -1,3 +1,8 @@
+// Puente seguro entre la interfaz y el proceso principal (preload de Electron).
+// Expone window.electronAPI con una función por cada canal IPC (db:*, pago:*, backup:*, dropbox:*,
+// config:*, imprimir, diag:*, app:*); la interfaz no tiene acceso directo a Node ni a la base.
+// Lo carga la ventana creada en src/proceso-principal/ventana.js. Depende de electron (contextBridge, ipcRenderer).
+
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {

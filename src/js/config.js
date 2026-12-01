@@ -1,3 +1,7 @@
+// Modal de configuración de impresión: ancho del papel, perfil de letra, calibración del
+// ticket de 58 mm, encabezado y pie, con prueba de impresión.
+// Lo abre el botón de engranaje de src/index.html (modal-config.html). Depende de tickets.js, utils.js y window.electronAPI.
+
 let modalConfigAbortController = null;
 
 const TICKET_TEXTOS_DEFAULT = {

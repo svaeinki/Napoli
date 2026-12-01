@@ -1,3 +1,9 @@
+// Capa de datos (DatabaseManager): abre napoli.db con better-sqlite3, crea las tablas articulos,
+// abonos (FK a articulos con ON DELETE CASCADE) y auditoria con sus índices, aplica las migraciones
+// con ALTER TABLE y ejecuta todas las consultas con sentencias preparadas. Las escrituras van en
+// transacciones (por ejemplo, insertar() guarda artículo, abono inicial y auditoría juntos).
+// La usan src/db-worker.js (modo worker) y src/db-service.js (modo legacy). Depende de better-sqlite3 y src/chile-date.js.
+
 const Database = require('better-sqlite3');
 const { normalizarFechaIngresoIso, normalizarFechaIsoChile } = require('./chile-date');
 

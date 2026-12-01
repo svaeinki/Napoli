@@ -1,3 +1,7 @@
+// Lista de URLs externas permitidas: solo dropbox.com y sus subdominios, por https. También
+// distingue las URL file:// de la propia app.
+// Lo usa src/proceso-principal/ventana.js. No depende de otros archivos del proyecto.
+
 const EXTERNAL_URL_ALLOWLIST = Object.freeze([
     'dropbox.com'
 ]);
