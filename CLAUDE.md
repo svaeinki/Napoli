@@ -40,7 +40,7 @@ yarn run build-linux   # .AppImage
 ## Architecture
 
 ### Process Model (Electron)
-- **`main.js`** — Main process. Handles all IPC handlers, file system, config, backup orchestration, and Dropbox. This is the only process with Node.js access.
+- **`main.js`** — Main process entry point. Only registers the app lifecycle and the IPC handlers; the code lives in **`src/proceso-principal/`**: `ciclo-vida.js` (whenReady, worker retry, 24 h backup, backup on quit), `ipc/*.js` (IPC handlers grouped by area, registered by `ipc/index.js`), `configuracion.js`, `respaldos.js`, `restauracion.js`, `exportaciones.js`, `ventana.js`, `sesion-dropbox.js`, `rutas.js`, `estado.js` (shared state, imported as `estadoApp`) and `utilidades.js`. This is the only process with Node.js access.
 - **`src/preload.js`** — Context bridge exposing `window.electronAPI` to the renderer. All renderer↔main communication goes through this typed API.
 - **`src/index.html`** + **`src/js/*.js`** — Renderer process. Vanilla JS, no bundler. Scripts are loaded in order via `<script>` tags.
 
@@ -53,19 +53,19 @@ The DB layer has a two-tier failover design:
 
 IPC channel naming convention: `db:*`, `pago:*`, `backup:*`, `dropbox:*`, `config:*`, `diag:*`, `app:*`
 
-During a DB restore (`restauracionEnCurso = true`), all IPC handlers that touch the DB must return a busy error immediately using `respuestaBloqueoRestoreEscritura()` — see the IPC pattern below.
+During a DB restore (`estadoApp.restauracionEnCurso = true`), all IPC handlers that touch the DB must return a busy error immediately using `respuestaBloqueoRestoreEscritura()` — see the IPC pattern below.
 
 ### IPC Handler Pattern
 
-Every `ipcMain.handle` in `main.js` follows this exact structure. Never use `throw` in IPC handlers — always return response objects:
+Every `ipcMain.handle` in `src/proceso-principal/ipc/*.js` follows this exact structure. Never use `throw` in IPC handlers — always return response objects:
 
 ```js
 ipcMain.handle('db:ejemplo', async (_event, param) => {
     const bloqueo = respuestaBloqueoRestoreEscritura();
     if (bloqueo) return bloqueo;
-    if (!dbService) return { success: false, error: 'Base de datos no inicializada' };
+    if (!estadoApp.dbService) return { success: false, error: 'Base de datos no inicializada' };
     try {
-        return await medirOperacionDb('db:ejemplo', () => dbService.ejemplo(param));
+        return await medirOperacionDb('db:ejemplo', () => estadoApp.dbService.ejemplo(param));
     } catch (error) {
         return payloadErrorOperacion(error);
     }

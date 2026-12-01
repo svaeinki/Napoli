@@ -399,8 +399,18 @@ gyp ERR! build error
 
 ```
 Napoli/
-├── main.js                      # Proceso principal: handlers IPC, archivos, config, backups, Dropbox
+├── main.js                      # Punto de entrada del proceso principal: registra ciclo de vida y handlers IPC
 ├── src/
+│   ├── proceso-principal/       # Código del proceso principal (antes todo en main.js)
+│   │   ├── ciclo-vida.js        # Arranque, reintento del worker, backup cada 24 h y al cerrar
+│   │   ├── ipc/                 # Handlers IPC por área (articulos, pagos, respaldos, dropbox, ...)
+│   │   ├── configuracion.js     # config.json, cifrado del token de Dropbox, impresora
+│   │   ├── respaldos.js         # Backups automáticos/manuales, subida a Dropbox, limpieza
+│   │   ├── restauracion.js      # Validar y restaurar un .db con snapshot y rollback
+│   │   ├── exportaciones.js     # Exportar JSON y Excel
+│   │   ├── ventana.js           # Ventana principal y navegación segura
+│   │   ├── sesion-dropbox.js    # Sesión de Dropbox al arrancar
+│   │   └── rutas.js, estado.js, utilidades.js  # Rutas de userData, estado compartido, utilidades
 │   ├── preload.js               # Puente seguro: expone window.electronAPI al renderer
 │   ├── db-service.js            # Orquestador de DB: worker thread con respaldo en modo directo
 │   ├── db-worker.js             # Worker thread dueño de la conexión SQLite

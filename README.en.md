@@ -65,7 +65,9 @@ Napoli was built for one specific shop — a real shoe repair business in Chile 
 ## Architecture
 
 ```
-main.js                      Electron main process — IPC handlers, FS, Dropbox, config
+main.js                      Electron main process entry point — registers lifecycle and IPC handlers
+src/proceso-principal/       Main-process code: lifecycle, IPC handlers by area (ipc/), config,
+                             backups, restore, exports, window, Dropbox session, shared state
 src/preload.js               Context bridge — typed window.electronAPI surface
 src/db-service.js            DB orchestrator with worker-thread / legacy failover
 src/db-worker.js             Worker thread that owns the SQLite connection
