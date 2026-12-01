@@ -1,5 +1,6 @@
 // Carga main.js en un sandbox (vm) con electron, better-sqlite3, DBService y Dropbox simulados,
-// para probar handlers IPC y lógica del proceso principal sin levantar Electron.
+// junto con los módulos de src/proceso-principal/ que main.js va pidiendo, para probar handlers IPC
+// y lógica del proceso principal sin levantar Electron.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -7,6 +8,7 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
 const MAIN_PATH = path.join(ROOT, 'main.js');
+const PROCESO_PRINCIPAL_DIR = path.join(ROOT, 'src', 'proceso-principal');
 
 class FakeDBService {
     constructor() {
@@ -96,14 +98,19 @@ function cargarMainProcess({ dropboxFactory = null, configInicial = null, encryp
         dialog: { showOpenDialog: async () => ({ canceled: true, filePaths: [] }) }
     };
 
-    const mocks = {
+    // Módulos de terceros simulados (se piden por nombre).
+    const mocksPorNombre = {
         electron: electronMock,
-        'better-sqlite3': FakeBetterSqlite,
-        './src/db-service': function DBServiceMock() { return dbService; },
-        './src/dropbox': dropboxFactory || function DropboxMock() {
+        'better-sqlite3': FakeBetterSqlite
+    };
+    // Módulos propios simulados (se identifican por ruta absoluta, sin importar desde qué archivo
+    // se pidan: './src/db-service' desde main.js o '../db-service' desde src/proceso-principal/).
+    const mocksPorRuta = {
+        [path.join(ROOT, 'src', 'db-service.js')]: function DBServiceMock() { return dbService; },
+        [path.join(ROOT, 'src', 'dropbox.js')]: dropboxFactory || function DropboxMock() {
             this.estaConfigurado = () => true;
         },
-        './src/diagnostics': {
+        [path.join(ROOT, 'src', 'diagnostics.js')]: {
             DiagnosticsLogger: class {
                 init() {}
                 log() {}
@@ -113,14 +120,37 @@ function cargarMainProcess({ dropboxFactory = null, configInicial = null, encryp
         }
     };
 
-    const sandboxRequire = (nombre) => {
-        if (Object.prototype.hasOwnProperty.call(mocks, nombre)) return mocks[nombre];
-        if (nombre.startsWith('./')) return require(path.join(ROOT, nombre));
-        return require(nombre);
+    // Los módulos del proceso principal (src/proceso-principal/) se cargan dentro del mismo sandbox,
+    // como lo haría Node (función envoltorio de CommonJS), para que también usen los mocks.
+    const modulosCargados = new Map();
+
+    const crearRequire = (directorio) => (nombre) => {
+        if (Object.prototype.hasOwnProperty.call(mocksPorNombre, nombre)) return mocksPorNombre[nombre];
+        if (!nombre.startsWith('.')) return require(nombre);
+
+        const rutaAbsoluta = require.resolve(path.resolve(directorio, nombre));
+        if (Object.prototype.hasOwnProperty.call(mocksPorRuta, rutaAbsoluta)) return mocksPorRuta[rutaAbsoluta];
+        if (rutaAbsoluta.startsWith(PROCESO_PRINCIPAL_DIR + path.sep)) return cargarModulo(rutaAbsoluta);
+        return require(rutaAbsoluta);
+    };
+
+    const cargarModulo = (rutaAbsoluta) => {
+        if (modulosCargados.has(rutaAbsoluta)) return modulosCargados.get(rutaAbsoluta).exports;
+        const modulo = { exports: {} };
+        modulosCargados.set(rutaAbsoluta, modulo);
+        const codigo = fs.readFileSync(rutaAbsoluta, 'utf8');
+        const envoltorio = vm.runInContext(
+            `(function (exports, require, module, __filename, __dirname) {${codigo}\n})`,
+            sandbox,
+            { filename: rutaAbsoluta }
+        );
+        const directorio = path.dirname(rutaAbsoluta);
+        envoltorio.call(modulo.exports, modulo.exports, crearRequire(directorio), modulo, rutaAbsoluta, directorio);
+        return modulo.exports;
     };
 
     const sandbox = {
-        require: sandboxRequire,
+        require: crearRequire(ROOT),
         __dirname: ROOT,
         __filename: MAIN_PATH,
         module: { exports: {} },
@@ -150,7 +180,17 @@ function cargarMainProcess({ dropboxFactory = null, configInicial = null, encryp
             return handler({}, ...args);
         },
         tieneHandler: (canal) => handlers.has(canal),
-        sandbox,
+        // Acceso a funciones internas del proceso principal: primero las globales de main.js y,
+        // si no están ahí, las exportadas por los módulos de src/proceso-principal/.
+        sandbox: new Proxy(sandbox, {
+            get(objetivo, nombre) {
+                if (nombre in objetivo) return objetivo[nombre];
+                for (const modulo of modulosCargados.values()) {
+                    if (modulo.exports && nombre in modulo.exports) return modulo.exports[nombre];
+                }
+                return undefined;
+            }
+        }),
         limpiar: () => fs.rmSync(userData, { recursive: true, force: true })
     };
 }
